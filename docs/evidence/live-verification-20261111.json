@@ -1,0 +1,122 @@
+{
+  "recorded_at": "2026-11-11T21:56:03Z",
+  "gateway": "https://api.eventium.ai",
+  "gateway_commit": "35d6a495899b4fde9efafa86f6622c5ea46f6832",
+  "contract": {
+    "version": "2026-08-11",
+    "paths": 34,
+    "operations": 39,
+    "canonical_sha256": "f4cef80a67595687de1630766394cfa4f6c79d3467a40513722b20dc64d380fb",
+    "security_schemes": [
+      "ApiKeyAuth",
+      "BearerAuth"
+    ]
+  },
+  "verified_live": [
+    {
+      "check": "contract document served unauthenticated",
+      "request": "GET /api/openapi.json",
+      "status": 200
+    },
+    {
+      "check": "gateway health",
+      "request": "GET /api/health",
+      "status": 200,
+      "body": "{\"commit_sha\":\"35d6a495899b4fde9efafa86f6622c5ea46f6832\",\"commit_sha_source\":\"build\",\"service\":\"eventium-api\",\"status\":\"ok\"}\n"
+    },
+    {
+      "check": "dependency health",
+      "request": "GET /api/health/deps",
+      "status": 200,
+      "body": "{\"deps\":{\"apex\":true,\"eventium\":true},\"ok\":true}\n"
+    },
+    {
+      "check": "public config",
+      "request": "GET /api/public-config",
+      "status": 200
+    },
+    {
+      "check": "no credential -> 401 in the flat credential-layer dialect",
+      "request": "GET /api/me/scopes",
+      "status": 401,
+      "body": "{\"error\":\"Missing bearer token or API key\"}\n"
+    },
+    {
+      "check": "invalid key -> 401 in the flat dialect",
+      "request": "GET /api/me/scopes with X-Api-Key",
+      "status": 401,
+      "body": "{\"error\":\"Invalid API key\"}\n"
+    },
+    {
+      "check": "invalid key on a webhook operation -> 401",
+      "request": "GET /api/webhooks/events with X-Api-Key",
+      "status": 401,
+      "body": "{\"error\":\"Invalid API key\"}\n"
+    },
+    {
+      "check": "unrouted path -> 405 in the werkzeug routing dialect",
+      "request": "GET /api/this/route/does/not/exist",
+      "status": 405,
+      "body": "{\"code\":405,\"message\":\"The method is not allowed for the requested URL.\",\"response\":\"ERROR\"}\n"
+    },
+    {
+      "check": "documented-but-unpublished commercial usage route is registered (CD-5)",
+      "request": "GET /api/commercial/atlas-api/usage with X-Api-Key",
+      "status": 401,
+      "body": "{\"error\":\"Invalid API key\"}\n",
+      "note": "401 not 405, so the route exists; it is documented on /sdks/ but absent from the contract"
+    },
+    {
+      "check": "projects route is registered but unpublished (CD-1)",
+      "request": "GET /api/projects",
+      "status": 401,
+      "body": "{\"error\":\"Missing bearer token or API key\"}\n",
+      "note": "401 means registered; an unregistered path answers 405 on this gateway"
+    },
+    {
+      "check": "v1 agent surface is registered but unpublished (CD-1)",
+      "request": "GET /v1/projects",
+      "status": 401,
+      "body": "{\"error\":\"Missing bearer token or API key\"}\n"
+    },
+    {
+      "check": "sandbox key issuance refuses anonymous callers",
+      "request": "POST /api/dev/sandbox-key (anonymous)",
+      "status": 403,
+      "body": "{\"detail\": \"Configure SANDBOX_ISSUER_SECRET and send X-Sandbox-Secret, sign in, or authenticate with a Bearer token.\", \"error\": \"Sandbox key issuance is not authorized for anonymous callers\"}",
+      "note": "observed 2026-11-11; the intended result of the same-day security fix"
+    },
+    {
+      "check": "sandbox status contradicts that refusal",
+      "request": "GET /api/dev/sandbox-status",
+      "status": 200,
+      "body": "{\"anonymous_ready\":true,\"bearer_ready\":true,\"configured_owner_valid\":true,\"enabled\":true,\"note\":\"Anonymous sandbox key creation requires a valid SANDBOX_USER_ID. Per-user issuance works with Bearer auth.\",\"service_ready\":true}\n",
+      "note": "anonymous_ready:true while anonymous issuance 403s - reported to the DevX workstream (item S5, status accuracy). Not an SDK defect."
+    }
+  ],
+  "pytest_live": {
+    "command": "pytest -m live",
+    "result": "9 passed, 9 skipped",
+    "passed": "public and failure-path checks, against production",
+    "skipped": "the 9 authorised checks, for want of a usable credential - a skip, never a pass"
+  },
+  "not_verified": [
+    {
+      "check": "authorised round trip with a customer API key",
+      "blocked_by": "PD-1: public.atlas_plan_limits has 0 rows, so _enforce_paid_key_limits answers 503 'Plan limits not configured' for every non-sandbox key before any handler runs. An owner-side commercial decision, not a repair.",
+      "tests_written": "tests/test_live.py - 9 authorised checks that skip without EVENTIUM_API_KEY"
+    },
+    {
+      "check": "hosted MCP session authenticated with an API key",
+      "blocked_by": "PD-2: public.mcp_user_roles has 0 rows, so mcp.eventium.ai/mcp rejects every key for every identity. An owner-side authority decision.",
+      "tests_written": "none; documented in docs/MCP.md rather than asserted"
+    },
+    {
+      "check": "webhook signature verification against a real signed payload",
+      "blocked_by": "CD-6: the contract publishes no signing header, algorithm or secret distribution. A verifier written against a guess would either reject valid deliveries or accept forged ones.",
+      "tests_written": "none; the SDK deliberately ships no verifier"
+    }
+  ],
+  "method": "Direct stdlib HTTP probes plus `pytest -m live`, both against the production gateway. No fixture, mock or recorded response contributed to any entry in verified_live.",
+  "honesty_note": "No synthetic success evidence was produced for any operation that was not actually exercised. The authorised-path assertions exist as skipped tests, not as passes."
+}
