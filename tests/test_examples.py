@@ -1,6 +1,6 @@
 """Every published example is executed here, not merely displayed.
 
-An example that has never run is a liability: the `titanvx_sdk` snippet that
+An example that has never run is a liability: an earlier snippet that
 used to be published on `developer.eventium.ai/webhooks/` named a package,
 a client class and a helper that existed in no repository and on no index, so
 nobody who followed it could succeed. These tests exist so that cannot happen

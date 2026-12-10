@@ -618,7 +618,7 @@ class WorkspacesResource(_Resource):
         """``POST /api/workspaces/{workspace_id}/memory-selection``.
 
         Selects which Atlas memory the workspace reads and writes. It changes
-        which memory authority answers, and never bypasses D20L.
+        which memory authority answers, and never bypasses the required memory broker.
         """
 
         path = PATHS["workspace_memory_selection"].format(

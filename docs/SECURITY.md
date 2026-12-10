@@ -106,9 +106,9 @@ avoid getting in the way of one:
   no path under `/api/internal/`, `/internal/`, `/api/admin/` or
   `/api/apex/admin/` is reachable through it.
 
-## Atlas and D20L
+## Atlas and the memory broker
 
-Atlas is the authoritative representation; D20L is the required memory broker.
+Atlas is the authoritative representation, reached through a required memory broker.
 This SDK reaches neither directly, because the published contract exposes
 neither directly. Memory is written and read through the product path —
 `documents.ingest()`, `chat.stream()` and its `atlas.*` events, and

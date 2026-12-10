@@ -5,7 +5,7 @@ this package shipped three URLs that did not exist —
 ``/sdks/python/``, ``/sdks/python/changelog/`` and ``/support/`` — and an
 author address nobody had verified. PyPI metadata is **immutable per
 version**, so a wrong link is published forever, and a package whose "Report
-issues" button 404s is the same class of defect as the `titanvx_sdk` example
+issues" button 404s is the same class of defect as an earlier example
 that named a package existing nowhere.
 
 So URLs are checked twice:

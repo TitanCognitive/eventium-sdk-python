@@ -109,7 +109,7 @@ through `chat.stream()`. Contract dependency **CD-2**.
 
 ### 2.3 Atlas and memory operations — **Partial, by design**
 
-Atlas is the authoritative representation and D20L is the required memory
+Atlas is the authoritative representation, reached through a required memory
 broker. Neither is addressable directly from the published contract, and this
 SDK does not attempt to reach them: memory is written and read through the
 product path — `documents.ingest()` for intake, `chat.stream()` for grounded
